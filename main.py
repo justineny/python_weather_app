@@ -2,7 +2,13 @@ import requests
 from rich import print
 from datetime import datetime
 
-print("Welcome to my Weather App!")
+def welcome_message():
+    print("\n[yellow bold]Welcome to my Weather App![/yellow bold] \n")
+
+
+def display_temperature(day, temperature, unit="C"):
+    print(f"[blue]{day}[/blue]: {round(temperature)}°{unit}")
+
 
 def display_current_weather(city):
     api_key = "53dc930b6oadb40e7f859b99et023980"
@@ -11,10 +17,10 @@ def display_current_weather(city):
     current_data = get_request.json()
     current_temperature = current_data['temperature']['current']
 
-    print(f"The temperature in {city} is {round(current_temperature)}°C")
+    display_temperature("Today", round(current_temperature))
 
 def display_forecast(city):
-    print("Forecast: ")
+    print("\n[bold yellow]Forecast: [/bold yellow]")
     api_key = "53dc930b6oadb40e7f859b99et023980"
     forecast_url = f"https://api.shecodes.io/weather/v1/forecast?query={city}&key={api_key}"
     get_request = requests.get(forecast_url)
@@ -25,15 +31,23 @@ def display_forecast(city):
         weekday = datetime.fromtimestamp(timestamp)
         formatted_weekday = weekday.strftime("%A")
         forecast_temperature = day['temperature']['day']
-        print(f"{formatted_weekday}: {round(forecast_temperature)}ºC")
 
+        if weekday.date() != datetime.today().date():
+            display_temperature(formatted_weekday, round(forecast_temperature))
+
+
+def credits():
+    print("\n[yellow]This app was coded by Justine Yglesias[/yellow]")
+
+
+
+welcome_message()
 
 city = input("Enter a city: ").capitalize().strip()
+
 if city:
     display_current_weather(city)
     display_forecast(city)
+    credits()
 else:
     print("Enter a valid city.")
-
-
-print("This app was coded by Justine Yglesias")
